@@ -13,6 +13,7 @@
             <h2 class="text-headline-md text-primary font-bold mb-lg">Connexion</h2>
             <form method="POST">
                 {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
                 <div class="mb-md">
                     <label class="text-label-md text-primary block mb-xs">Nom d'utilisateur</label>
                     <input type="text" name="username" class="w-full px-md py-sm rounded-xl border border-outline-variant bg-surface-container-lowest focus:ring-2 focus:ring-secondary/30 focus:border-secondary outline-none transition-all text-body-md" required>

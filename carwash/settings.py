@@ -1,6 +1,6 @@
 from pathlib import Path
 import os
-import sys
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -27,21 +27,15 @@ def env_list(name, default):
     return [item.strip() for item in os.environ.get(name, default).split(',') if item.strip()]
 
 
-# SECURITY WARNING: keep the secret key secret in production.
-# Falls back to an insecure dev key if unset so the app still boots; set
-# DJANGO_SECRET_KEY in your production environment.
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
-
 DEBUG = env_bool('DJANGO_DEBUG', default=False)
 
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
 if not SECRET_KEY:
-    SECRET_KEY = 'django-insecure-dev-only-key-do-not-use-in-production'
     if not DEBUG:
-        print(
-            'WARNING: DJANGO_SECRET_KEY is not set and DEBUG is disabled. '
-            'Using an insecure secret key. Set DJANGO_SECRET_KEY in production.',
-            file=sys.stderr,
+        raise ImproperlyConfigured(
+            'DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is disabled.'
         )
+    SECRET_KEY = 'django-insecure-dev-only-key-do-not-use-in-production'
 
 ALLOWED_HOSTS = env_list(
     'DJANGO_ALLOWED_HOSTS',

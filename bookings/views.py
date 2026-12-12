@@ -2,12 +2,18 @@ import json
 
 from django.conf import settings
 from django.contrib import messages
+from django.core import signing
 from django.core.mail import send_mail
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.html import conditional_escape
 
 from .forms import BookingForm
 from .models import Booking
 from services.models import Service
+
+
+BOOKING_CONFIRMATION_MAX_AGE = 7 * 24 * 60 * 60
 
 
 def create_booking(request):
@@ -17,7 +23,8 @@ def create_booking(request):
             booking = form.save()
             _send_notification(booking)
             messages.success(request, 'R\u00e9servation confirm\u00e9e ! \u00c0 bient\u00f4t.')
-            return redirect('booking_confirm', pk=booking.pk)
+            token = signing.dumps(booking.pk, salt='booking-confirmation')
+            return redirect('booking_confirm', pk=booking.pk, token=token)
         messages.error(request, 'Veuillez corriger les champs indiqu\u00e9s dans le formulaire.')
     else:
         form = BookingForm()
@@ -120,26 +127,33 @@ Nouvelle r&eacute;servation <span style="color:#1a6bff;">#{id}</span>
 </div>
 </div>
 </body>
-</html>""".format(
-        id=context['id'],
-        nom=context['nom'],
-        telephone=context['telephone'],
-        service=context['service'],
-        date=context['date'],
-        heure=context['heure'],
-        notes=context['notes'],
-        status=context['status'],
-        paye=context['paye'],
-        confirme=context['confirme'],
-        cree=booking.created_at.strftime('%d/%m/%Y &agrave; %H:%M') if booking.created_at else '-',
-    )
+</html>""".format(**{
+        key: conditional_escape(value)
+        for key, value in {
+            **context,
+            'cree': booking.created_at.strftime('%d/%m/%Y &agrave; %H:%M') if booking.created_at else '-',
+        }.items()
+    })
 
     send_mail(subject, text, settings.EMAIL_HOST_USER, [recipient], html_message=html)
 
 
-def booking_confirm(request, pk):
+def booking_confirm(request, pk, token):
+    try:
+        signed_pk = signing.loads(
+            token,
+            salt='booking-confirmation',
+            max_age=BOOKING_CONFIRMATION_MAX_AGE,
+        )
+    except signing.BadSignature as exc:
+        raise Http404 from exc
+    if signed_pk != pk:
+        raise Http404
+
     booking = get_object_or_404(Booking, pk=pk)
-    return render(request, 'bookings/confirm.html', {'booking': booking})
+    response = render(request, 'bookings/confirm.html', {'booking': booking})
+    response.headers['Referrer-Policy'] = 'no-referrer'
+    return response
 
 def maps(request):
     return render(request, 'templates/home/index.html', {

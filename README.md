@@ -25,6 +25,8 @@ carwash_project/
 
 ## Setup
 
+For local development, copy `.env.example` to `.env` before starting Django. It enables debug mode and provides a development-only secret key; production must set a unique `DJANGO_SECRET_KEY` and keep `DJANGO_DEBUG` disabled.
+
 ```bash
 # 1. Create virtual environment
 python -m venv venv
