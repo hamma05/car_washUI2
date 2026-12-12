@@ -1,5 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import '../styles/tailwind.css';
 import Strands from './components/Strands.jsx';
 import BookingWizard from './components/BookingWizard.jsx';
 
