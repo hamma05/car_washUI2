@@ -171,21 +171,23 @@
         <div class="lg:col-span-5 space-y-md">
             <h2 class="text-headline-lg text-primary">Nous trouver</h2>
             <p class="text-body-md text-on-surface-variant">Notre centre de lavage est situé au cœur de Tunis. Venez nous rendre visite.</p>
-            <div class="space-y-base">
-                <div class="flex flex-col sm:flex-row sm:items-center gap-base p-md bg-white rounded-xl border-l-4 border-secondary shadow-sm">
-                    <span class="material-symbols-outlined text-primary">location_on</span>
-                    <div class="flex-1">
-                        <div class="text-label-md text-primary">Centre HBIBWASH</div>
-                        <div class="text-xs text-on-surface-variant">Avenue Habib Bourguiba, Mornaguia</div>
-                    </div>
-                    <span class="text-xs font-bold text-secondary">Mornaguia, Manouba</span>
-                </div>
-            </div>
         </div>
         <div class="lg:col-span-7 h-[280px] sm:h-[360px] lg:h-[420px] rounded-xl overflow-hidden shadow-2xl bg-surface-container-highest flex items-center justify-center">
             <div class="text-center text-on-surface-variant">
-                <span class="material-symbols-outlined text-6xl">map</span>
-                <p class="text-body-md mt-md">Avenue Habib Bourguiba, Mornaguia</p>
+                <div class="space-y-base">
+                <a
+                    href="https://www.google.com/maps/place/Hbib+lavage/@36.7556577,10.0180605,698m/data=!3m2!1e3!4b1!4m6!3m5!1s0x12fd2f006d140d71:0x5da04a0a04c308b9!8m2!3d36.7556577!4d10.0206354!16s%2Fg%2F11z84bv8xy?entry=ttu&amp;g_ep=EgoyMDI2MTIxNC4wIKXMDSoASAFQAw%3D%3D"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Ouvrir HBIBWASH sur Google Maps dans un nouvel onglet"
+                >
+                    <img
+                        src="{% static 'images/hbibwash-location.png' %}"
+                        alt="press for location"
+                        class="w-full h-auto rounded-xl shadow-sm"
+                    >
+                </a>
+            </div>
             </div>
         </div>
     </div>
